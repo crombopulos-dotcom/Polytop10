@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Polymarket Top Traders Radar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #020617;
+      --bg-elevated: #020617;
+      --card: #020617;
+      --card2: #020617;
+      --border-subtle: rgba(148, 163, 184, 0.25);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --accent-strong: #22d3ee;
+      --danger: #f97373;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --text-soft: #6b7280;
+      --chip-bg: rgba(15, 23, 42, 0.9);
+      --chip-border: #1f2937;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.75);
+      --shadow-subtle: 0 8px 24px rgba(15, 23, 42, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(37, 99, 235, 0.08), transparent 55%),
+        #020617;
+      color: var(--text-main);
+      padding: 12px 12px 20px;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .glass-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(56, 189, 248, 0.04), transparent 55%),
+        radial-gradient(circle at 90% 100%, rgba(129, 140, 248, 0.05), transparent 55%);
+      opacity: 0.9;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      background: linear-gradient(to bottom, rgba(2, 6, 23, 0.98), rgba(2, 6, 23, 0.85), transparent);
+      backdrop-filter: blur(18px);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background:
+        conic-gradient(from 140deg, #22d3ee, #38bdf8, #4f46e5, #22d3ee);
+      padding: 2px;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9), 0 14px 40px rgba(15, 23, 42, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 30% 0%, rgba(255, 255, 255, 0.09), transparent 55%),
+        radial-gradient(circle at 80% 100%, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .brand-text-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .brand-text-title span:nth-child(2) {
+      font-size: 13px;
+      color: var(--accent-strong);
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: radial-gradient(circle at 0% 0%, rgba(148, 163, 184, 0.18), rgba(15, 23, 42, 0.95));
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #4ade80;
+      box-shadow: 0 0 0 5px rgba(74, 222, 128, 0.18);
+    }
+
+    .pill-strong {
+      color: #e0f2fe;
+      font-weight: 500;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.9);
+    }
+
+    .tab {
+      flex: 1;
+      border-radius: 999px;
+      padding: 7px 0;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      color: var(--text-soft);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tab-active {
+      color: #e5f3ff;
+      background: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.25), rgba(15, 23, 42, 0.95));
+      box-shadow:
+        0 0 0 1px rgba(56, 189, 248, 0.35),
+        0 12px 36px rgba(8, 47, 73, 0.95);
+    }
+
+    .tab-active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.09), transparent 55%);
+      opacity: 0.9;
+    }
+
+    main {
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.98), rgba(2, 6, 23, 1));
+      border: 1px solid rgba(15, 23, 42, 0.95);
+      box-shadow: var(--shadow-soft);
+      padding: 14px 14px 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+    }
+
+    .chip-dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .chip-dot-blue {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+
+    .chip-dot-amber {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #facc15;
+    }
+
+    /* Таблица трейдеров */
+    .traders-list {
+      margin-top: 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(31, 41, 55, 0.85);
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96));
+      overflow: hidden;
+    }
+
+    .traders-header,
+    .trader-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1.4fr) 0.9fr 0.9fr;
+      align-items: center;
+      padding: 7px 10px;
+      column-gap: 6px;
+    }
+
+    .traders-header {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.9);
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.93));
+    }
+
+    .trader-row {
+      font-size: 12px;
+      border-top: 1px solid rgba(15, 23, 42, 0.95);
+      cursor: pointer;
+      transition: background 0.12s ease-out, transform 0.04s ease-out;
+    }
+
+    .trader-row:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    .trader-row:nth-child(even) {
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.97));
+    }
+
+    .trader-row:hover {
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.98));
+      transform: translateY(-0.5px);
+    }
+
+    .col-rank {
+      color: var(--text-soft);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 1), rgba(15, 23, 42, 0.95));
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .rank-top {
+      border-color: rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
+      color: #e0f2fe;
+    }
+
+    .col-name-main {
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+
+    .col-name-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .col-pnl-pos {
+      color: #4ade80;
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .col-pnl-neg {
+      color: var(--danger);
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .col-metric-label {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .badge-hot {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      color: #e0f2fe;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+
+    .badge-cool {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(156, 163, 175, 0.08);
+      border: 1px solid rgba(156, 163, 175, 0.5);
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+
+    .badge-risk {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.7);
+      color: #fecaca;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+
+    /* Профиль трейдера */
+    .view-hidden {
+      display: none;
+    }
+
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .back-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: radial-gradient(circle at 0% 0%, rgba(15, 23, 42, 1), rgba(15, 23, 42, 0.95));
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 4px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .back-btn span {
+      font-size: 14px;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .profile-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.3), rgba(15, 23, 42, 0.98));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: #e0f2fe;
+      box-shadow: 0 10px 26px rgba(8, 47, 73, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+    }
+
+    .profile-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .profile-id {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .profile-stat-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .pill-stat {
+      border-radius: 999px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.98);
+      padding: 5px 9px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: inline-flex;
+      gap: 5px;
+      align-items: baseline;
+    }
+
+    .pill-stat strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .positions-list,
+    .trades-list {
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96));
+      overflow: hidden;
+    }
+
+    .position-row,
+    .trade-row {
+      padding: 7px 10px;
+      border-top: 1px solid rgba(15, 23, 42, 0.95);
+      font-size: 12px;
+    }
+
+    .position-row:first-child,
+    .trade-row:first-child {
+      border-top: none;
+    }
+
+    .position-title,
+    .trade-title {
+      font-size: 12px;
+      color: #e5e7eb;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .position-meta,
+    .trade-meta {
+      font-size: 11px;
+      color: var(--text-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .position-metrics,
+    .trade-metrics {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-soft);
+    }
+
+    .tag-buy {
+      border-color: rgba(56, 189, 248, 0.7);
+      color: #bae6fd;
+      background: rgba(8, 47, 73, 0.8);
+    }
+
+    .tag-sell {
+      border-color: rgba(248, 113, 113, 0.8);
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.85);
+    }
+
+    .link-out {
+      font-size: 11px;
+      color: #a5b4fc;
+      text-decoration: none;
+    }
+
+    .link-out span {
+      opacity: 0.7;
+    }
+
+    .footer-hint {
+      font-size: 10px;
+      color: var(--text-soft);
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="glass-backdrop"></div>
+  <div class="app-shell">
+    <header>
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-logo">
+            <div class="brand-logo-inner">PM</div>
+          </div>
+          <div>
+            <div class="brand-text-title">
+              <span>Top Traders</span><span>Radar</span>
+            </div>
+            <div class="brand-subtitle">Live‑обзор лучших трейдеров Polymarket</div>
+          </div>
+        </div>
+        <div class="pill">
+          <div class="pill-dot"></div>
+          <span class="pill-strong">Live feed</span>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab tab-active" id="tab-leaderboard">ТОП‑10 трейдеров</button>
+        <button class="tab" id="tab-trader">Профиль трейдера</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Лидерборд -->
+      <section id="view-leaderboard">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Рейтинг трейдеров</div>
+              <div class="card-subtitle">Список топ‑10 по профиту, ROI и winrate</div>
+            </div>
+            <div class="badge-hot">Beta</div>
+          </div>
+          <div class="chip-row">
+            <div class="chip">
+              <span class="chip-dot-green"></span>
+              Живой рейтинг по Polymarket
+            </div>
+            <div class="chip">
+              <span class="chip-dot-blue"></span>
+              Лучшие по ROI и winrate
+            </div>
+            <div class="chip">
+              <span class="chip-dot-amber"></span>
+              Для ручного копитрейдинга
+            </div>
+          </div>
+
+          <div class="traders-list" id="tradersList">
+            <div class="traders-header">
+              <div>#</div>
+              <div>Трейдер</div>
+              <div>PnL</div>
+              <div>Winrate</div>
+            </div>
+            <!-- строки будут созданы скриптом -->
+          </div>
+        </div>
+
+        <div class="footer-hint">
+          Нажми на трейдера в списке, чтобы открыть детали его позиций и сделок.
+        </div>
+      </section>
+
+      <!-- Профиль трейдера -->
+      <section id="view-trader" class="view-hidden">
+        <div class="card">
+          <div class="section-title-row">
+            <div class="section-title">Профиль трейдера</div>
+            <button class="back-btn" id="btnBack">
+              <span>←</span> Топ‑10
+            </button>
+          </div>
+
+          <div class="profile-header">
+            <div class="profile-main">
+              <div class="avatar" id="traderAvatar">T</div>
+              <div>
+                <div class="profile-name" id="traderName">Trader name</div>
+                <div class="profile-id" id="traderId">0x1234…abcd</div>
+                <div class="profile-stat-row">
+                  <div class="pill-stat">
+                    ROI: <strong id="traderRoi">+0.0%</strong>
+                  </div>
+                  <div class="pill-stat">
+                    Winrate: <strong id="traderWinrate">0%</strong>
+                  </div>
+                  <div class="pill-stat">
+                    PnL 30d: <strong id="traderPnl30d">0 USDC</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="traderHeatBadge" class="badge-cool">Статус</div>
+          </div>
+
+          <div class="card-subtitle" style="margin-bottom:6px;">
+            Сводка открытых позиций и последних сделок. Для копирования сделок переходи на Polymarket.
+          </div>
+
+          <div class="positions-list" id="positionsList">
+            <!-- позиции трейдера -->
+          </div>
+
+          <div style="height:8px;"></div>
+
+          <div class="trades-list" id="tradesList">
+            <!-- trades -->
+          </div>
+
+          <div class="card-subtitle" style="margin-top:6px;">
+            Данные приведены в ознакомительных целях. Это не финансовый совет.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Заглушечные данные для демонстрации UI.
+    const mockTraders = [
+      {
+        id: '0xA1B2...9F',
+        nickname: 'OnchainOracle',
+        pnl30d: 48230,
+        roi: 124.3,
+        winrate: 73,
+        hotStreak: true
+      },
+      {
+        id: '0xC3D4...8E',
+        nickname: 'GammaNeutral',
+        pnl30d: 32850,
+        roi: 88.7,
+        winrate: 69,
+        hotStreak: true
+      },
+      {
+        id: '0xE5F6...7D',
+        nickname: 'MacroSignal',
+        pnl30d: 21540,
+        roi: 41.2,
+        winrate: 64,
+        hotStreak: false
+      },
+      {
+        id: '0x1122...aa',
+        nickname: 'ElectionWhale',
+        pnl30d: 18210,
+        roi: 36.9,
+        winrate: 61,
+        hotStreak: false
+      },
+      {
+        id: '0x3344...bb',
+        nickname: 'VolHedge',
+        pnl30d: 15480,
+        roi: 29.4,
+        winrate: 58,
+        hotStreak: false
+      },
+      {
+        id: '0x5566...cc',
+        nickname: 'CryptoTheta',
+        pnl30d: 13200,
+        roi: 25.1,
+        winrate: 56,
+        hotStreak: true
+      },
+      {
+        id: '0x7788...dd',
+        nickname: 'EventSniper',
+        pnl30d: 9800,
+        roi: 19.8,
+        winrate: 53,
+        hotStreak: false
+      },
+      {
+        id: '0x99AA...ee',
+        nickname: 'DeFiMacro',
+        pnl30d: 6200,
+        roi: 14.3,
+        winrate: 52,
+        hotStreak: false
+      },
+      {
+        id: '0xBBCC...ff',
+        nickname: 'RiskParity',
+        pnl30d: 3100,
+        roi: 7.2,
+        winrate: 51,
+        hotStreak: false
+      },
+      {
+        id: '0xDDEE...00',
+        nickname: 'TailRisk',
+        pnl30d: -1500,
+        roi: -3.5,
+        winrate: 48,
+        hotStreak: false
+      }
+    ];
+
+    const mockTraderDetails = {
+      positions: [
+        {
+          marketTitle: 'Trump wins 2028 US Election?',
+          marketUrl: 'https://polymarket.com/market/trump-wins-2028-us-election',
+          side: 'YES',
+          size: 8200,
+          avgPrice: 0.56,
+          pnl: 4200,
+          pnlPct: 51.2
+        },
+        {
+          marketTitle: 'BTC above $100k on 31 Dec 2026?',
+          marketUrl: 'https://polymarket.com/market/btc-above-100k-2026',
+          side: 'NO',
+          size: 5100,
+          avgPrice: 0.62,
+          pnl: 1900,
+          pnlPct: 37.3
+        }
+      ],
+      trades: [
+        {
+          marketTitle: 'ETH above $5k by end of 2026?',
+          marketUrl: 'https://polymarket.com/market/eth-5k-2026',
+          side: 'BUY',
+          size: 1500,
+          price: 0.44,
+          timestamp: '2 часа назад',
+          result: '+260 USDC'
+        },
+        {
+          marketTitle: 'Inflation above 3% in 2026?',
+          marketUrl: 'https://polymarket.com/market/inflation-3-2026',
+          side: 'SELL',
+          size: 900,
+          price: 0.58,
+          timestamp: '5 часов назад',
+          result: '+120 USDC'
+        },
+        {
+          marketTitle: 'BTC above $100k on 31 Dec 2026?',
+          marketUrl: 'https://polymarket.com/market/btc-above-100k-2026',
+          side: 'BUY',
+          size: 1200,
+          price: 0.41,
+          timestamp: 'вчера',
+          result: '+0 (открыта)'
+        }
+      ]
+    };
+
+    const viewLeaderboard = document.getElementById('view-leaderboard');
+    const viewTrader = document.getElementById('view-trader');
+    const tabLeaderboard = document.getElementById('tab-leaderboard');
+    const tabTrader = document.getElementById('tab-trader');
+    const tradersListEl = document.getElementById('tradersList');
+
+    const traderAvatarEl = document.getElementById('traderAvatar');
+    const traderNameEl = document.getElementById('traderName');
+    const traderIdEl = document.getElementById('traderId');
+    const traderRoiEl = document.getElementById('traderRoi');
+    const traderWinrateEl = document.getElementById('traderWinrate');
+    const traderPnl30dEl = document.getElementById('traderPnl30d');
+    const traderHeatBadgeEl = document.getElementById('traderHeatBadge');
+    const positionsListEl = document.getElementById('positionsList');
+    const tradesListEl = document.getElementById('tradesList');
+    const btnBack = document.getElementById('btnBack');
+
+    let currentTrader = null;
+
+    function formatPnl(pnl) {
+      const sign = pnl > 0 ? '+' : '';
+      return `${sign}${pnl.toLocaleString('en-US')} USDC`;
+    }
+
+    function renderLeaderboard() {
+      // очищаем всё, кроме шапки
+      const rows = Array.from(tradersListEl.querySelectorAll('.trader-row'));
+      rows.forEach(r => r.remove());
+
+      mockTraders.forEach((t, idx) => {
+        const row = document.createElement('div');
+        row.className = 'trader-row';
+        row.dataset.index = idx;
+
+        const colRank = document.createElement('div');
+        colRank.className = 'col-rank';
+        const rankPill = document.createElement('div');
+        rankPill.className = 'rank-pill';
+        if (idx === 0) {
+          rankPill.classList.add('rank-top');
+        }
+        rankPill.textContent = idx + 1;
+        colRank.appendChild(rankPill);
+
+        const colName = document.createElement('div');
+        const nameMain = document.createElement('div');
+        nameMain.className = 'col-name-main';
+        nameMain.textContent = t.nickname;
+        const nameSub = document.createElement('div');
+        nameSub.className = 'col-name-sub';
+        nameSub.textContent = t.id;
+        colName.appendChild(nameMain);
+        colName.appendChild(nameSub);
+
+        const colPnl = document.createElement('div');
+        const pnlVal = document.createElement('div');
+        pnlVal.className = t.pnl30d >= 0 ? 'col-pnl-pos' : 'col-pnl-neg';
+        pnlVal.textContent = formatPnl(t.pnl30d);
+        const pnlLabel = document.createElement('div');
+        pnlLabel.className = 'col-metric-label';
+        pnlLabel.textContent = 'PnL 30d';
+        colPnl.appendChild(pnlVal);
+        colPnl.appendChild(pnlLabel);
+
+        const colWin = document.createElement('div');
+        const winVal = document.createElement('div');
+        winVal.className = 'col-pnl-pos';
+        winVal.textContent = `${t.winrate}%`;
+        const winLabel = document.createElement('div');
+        winLabel.className = 'col-metric-label';
+        winLabel.textContent = 'Winrate';
+        colWin.appendChild(winVal);
+        colWin.appendChild(winLabel);
+
+        row.appendChild(colRank);
+        row.appendChild(colName);
+        row.appendChild(colPnl);
+        row.appendChild(colWin);
+
+        row.addEventListener('click', () => openTraderProfile(idx));
+        tradersListEl.appendChild(row);
+      });
+    }
+
+    function openTraderProfile(index) {
+      currentTrader = mockTraders[index];
+
+      // заполнить профиль
+      const nick = currentTrader.nickname || 'Trader';
+      traderNameEl.textContent = nick;
+      traderIdEl.textContent = currentTrader.id;
+      traderRoiEl.textContent = `${currentTrader.roi >= 0 ? '+' : ''}${currentTrader.roi.toFixed(1)}%`;
+      traderWinrateEl.textContent = `${currentTrader.winrate}%`;
+      traderPnl30dEl.textContent = formatPnl(currentTrader.pnl30d);
+
+      traderAvatarEl.textContent = nick[0] ? nick[0].toUpperCase() : 'T';
+
+      if (currentTrader.hotStreak && currentTrader.pnl30d > 0) {
+        traderHeatBadgeEl.textContent = 'Горячий трейдер';
+        traderHeatBadgeEl.className = 'badge-hot';
+      } else if (currentTrader.pnl30d < 0) {
+        traderHeatBadgeEl.textContent = 'Просадка';
+        traderHeatBadgeEl.className = 'badge-risk';
+      } else {
+        traderHeatBadgeEl.textContent = 'Стабильно';
+        traderHeatBadgeEl.className = 'badge-cool';
+      }
+
+      // позиции
+      positionsListEl.innerHTML = '';
+      mockTraderDetails.positions.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'position-row';
+
+        const title = document.createElement('div');
+        title.className = 'position-title';
+        title.textContent = p.marketTitle;
+
+        const meta = document.createElement('div');
+        meta.className = 'position-meta';
+        const sideTag = document.createElement('span');
+        sideTag.className = 'tag';
+        sideTag.textContent = p.side === 'YES' ? 'LONG / YES' : 'SHORT / NO';
+        const link = document.createElement('a');
+        link.className = 'link-out';
+        link.href = p.marketUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.innerHTML = 'Открыть рынок <span>↗</span>';
+        meta.appendChild(sideTag);
+        meta.appendChild(link);
+
+        const metrics = document.createElement('div');
+        metrics.className = 'position-metrics';
+        metrics.innerHTML =
+          `<span>Размер: ${p.size.toLocaleString('en-US')} USDC @ ${p.avgPrice.toFixed(2)}</span>` +
+          `<span>PNL: <span style="color:${p.pnl >= 0 ? '#4ade80' : '#f97373'};">${formatPnl(p.pnl)} (${p.pnlPct.toFixed(1)}%)</span></span>`;
+
+        row.appendChild(title);
+        row.appendChild(meta);
+        row.appendChild(metrics);
+        positionsListEl.appendChild(row);
+      });
+
+      // сделки
+      tradesListEl.innerHTML = '';
+      mockTraderDetails.trades.forEach(t => {
+        const row = document.createElement('div');
+        row.className = 'trade-row';
+
+        const title = document.createElement('div');
+        title.className = 'trade-title';
+        title.textContent = t.marketTitle;
+
+        const meta = document.createElement('div');
+        meta.className = 'trade-meta';
+        const sideTag = document.createElement('span');
+        sideTag.className = t.side === 'BUY' ? 'tag tag-buy' : 'tag tag-sell';
+        sideTag.textContent = t.side;
+        const timeSpan = document.createElement('span');
+        timeSpan.textContent = t.timestamp;
+        meta.appendChild(sideTag);
+        meta.appendChild(timeSpan);
+
+        const metrics = document.createElement('div');
+        metrics.className = 'trade-metrics';
+        metrics.innerHTML =
+          `<span>Размер: ${t.size.toLocaleString('en-US')} USDC @ ${t.price.toFixed(2)}</span>` +
+          `<span>Результат: <span style="color:${t.result.startsWith('+') ? '#4ade80' : '#9ca3af'};">${t.result}</span></span>`;
+
+        const link = document.createElement('a');
+        link.className = 'link-out';
+        link.href = t.marketUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.innerHTML = 'Открыть рынок <span>↗</span>';
+
+        row.appendChild(title);
+        row.appendChild(meta);
+        row.appendChild(metrics);
+        row.appendChild(link);
+        tradesListEl.appendChild(row);
+      });
+
+      // переключаем вью
+      viewLeaderboard.classList.add('view-hidden');
+      viewTrader.classList.remove('view-hidden');
+      tabLeaderboard.classList.remove('tab-active');
+      tabTrader.classList.add('tab-active');
+    }
+
+    btnBack.addEventListener('click', () => {
+      viewTrader.classList.add('view-hidden');
+      viewLeaderboard.classList.remove('view-hidden');
+      tabTrader.classList.remove('tab-active');
+      tabLeaderboard.classList.add('tab-active');
+    });
+
+    tabLeaderboard.addEventListener('click', () => {
+      viewTrader.classList.add('view-hidden');
+      viewLeaderboard.classList.remove('view-hidden');
+      tabTrader.classList.remove('tab-active');
+      tabLeaderboard.classList.add('tab-active');
+    });
+
+    tabTrader.addEventListener('click', () => {
+      if (currentTrader === null) return;
+      viewLeaderboard.classList.add('view-hidden');
+      viewTrader.classList.remove('view-hidden');
+      tabLeaderboard.classList.remove('tab-active');
+      tabTrader.classList.add('tab-active');
+    });
+
+    // init
+    renderLeaderboard();
+  </script>
+</body>
+</html>
